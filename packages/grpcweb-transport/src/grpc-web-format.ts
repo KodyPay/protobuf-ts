@@ -217,8 +217,11 @@ export async function readGrpcWebResponseBody(stream: WebResponseBodyStream, con
 
         // exit, but emit trailer if exists
         if (result.done) {
-            if (byteQueue.length === 0)
+            if (byteQueue.length === 0) {
+                // mocking a trailer frame
+                onFrame(GrpcWebFrame.TRAILER, new Uint8Array(0));
                 break;
+            }
             if (byteQueue[0] !== GrpcWebFrame.TRAILER || byteQueue.length < 5)
                 throw new RpcError("premature EOF", GrpcStatusCode[GrpcStatusCode.DATA_LOSS]);
             onFrame(GrpcWebFrame.TRAILER, byteQueue.subarray(5));
